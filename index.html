@@ -46,6 +46,28 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,va
 #mas{width:150px;height:130px;align-self:center;overflow:visible}
 #conf{position:absolute;left:50%;top:0;width:0;height:0;z-index:6}
 #conf i{position:absolute;width:10px;height:10px}
+
+body.tabon{padding-bottom:96px}
+.hud{display:flex;justify-content:space-between;font:500 13px 'IBM Plex Mono',monospace}
+.bar{display:flex;align-items:center;gap:10px}.bar>div{flex:1;height:14px;border:2px solid var(--ink);background:var(--paper2)}.bar i{display:block;height:100%;width:100%;background:var(--tomat)}.bar b{font:500 16px 'IBM Plex Mono',monospace;min-width:48px;text-align:right}
+.qk{position:relative;border:2px solid var(--ink);padding:22px 18px 22px;background:var(--paper2)}
+.qk>span{position:absolute;top:-12px;left:12px;background:var(--ink);color:var(--paper);font:400 12px 'IBM Plex Mono',monospace;padding:3px 8px}
+.qk p{font-size:25px;line-height:1.15;font-weight:800}
+.ops{display:flex;flex-direction:column;gap:12px}
+.op{display:flex;align-items:center;gap:14px;min-height:58px;padding:0 14px 0 0;border:2px solid var(--ink);background:var(--paper2);color:var(--ink);font:500 19px 'Bricolage Grotesque',sans-serif;text-align:left;cursor:pointer}
+.op em{font-style:normal;width:56px;align-self:stretch;display:flex;align-items:center;justify-content:center;font:500 18px 'IBM Plex Mono',monospace;flex:none}
+.op:disabled{cursor:default}.op.ok{background:#CDE8D5;box-shadow:5px 5px 0 var(--ink)}.op.no{opacity:.5;text-decoration:line-through}
+.fb{min-height:48px;font:500 14px/1.4 'IBM Plex Mono',monospace}
+.tabs{position:fixed;left:0;right:0;bottom:0;height:calc(76px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:var(--paper2);border-top:2px solid var(--ink);z-index:7;display:none;grid-template-columns:repeat(3,minmax(0,1fr))}
+body.tabon .tabs{display:grid}
+.tabs button{border:0;background:transparent;color:var(--ink);font:500 13px 'IBM Plex Mono',monospace;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer}
+.tabs button.on{background:var(--tomat)}
+.lst{display:flex;flex-direction:column;border:2px solid var(--ink);background:var(--paper2)}
+.lst div{display:flex;align-items:center;gap:12px;padding:10px 12px;border-bottom:1px solid var(--ink)}.lst div:last-child{border:0}
+.lst .me{background:var(--kuning)}.lst .r{font:500 14px 'IBM Plex Mono',monospace;width:34px}.lst .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lst .s{font:500 15px 'IBM Plex Mono',monospace}
+.av{width:36px;height:36px;border-radius:50%;border:2px solid var(--ink);background:var(--kobalt);color:var(--paper);display:flex;align-items:center;justify-content:center;font:800 16px 'Bricolage Grotesque',sans-serif;flex:none;overflow:hidden}.av img{width:100%;height:100%;object-fit:cover}
+.skorbox{border:2px solid var(--ink);background:var(--paper2);padding:14px;display:flex;justify-content:space-between;font:500 14px 'IBM Plex Mono',monospace}.skorbox b{font:800 34px 'Bricolage Grotesque',sans-serif;display:block}
+.big{font-size:clamp(64px,22vw,96px);line-height:.9;font-weight:800;letter-spacing:-.03em}
 @media (prefers-reduced-motion:reduce){.btn{transition:none}}
 </style>
 </head>
@@ -134,11 +156,52 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,va
 
 <section data-s="beranda">
 <h1 id="halo"></h1>
-<p id="sambut">Selamat datang di Asah Otak. Tiga sesi, tiga belas soal, tiga puluh detik per soal. Jawab dengan jujur, jangan buka HP lain.</p>
-<div class="awas">Halaman kuis sedang disiapkan. Akunmu sudah tersimpan.</div>
-<button class="btn t" type="button" id="keluar">Keluar</button>
+<p>Selamat datang di Asah Otak. Tiga sesi, tiga belas soal, tiga puluh detik per soal. Jawab sendiri, jangan buka HP lain.</p>
+<div class="skorbox"><div>SKOR TAHUN INI<b id="skor">0</b></div><div style="text-align:right">SESI SELESAI<b id="selesai">0/3</b></div></div>
+<div class="awas" id="info">Memeriksa jadwal...</div>
+<p class="err" role="alert" data-e></p>
+<button class="btn" type="button" id="mulaiBtn" disabled>Mulai</button>
+</section>
+
+<section data-s="kuis">
+<div class="hud"><span id="hl">SESI</span><span id="hr"></span></div>
+<div class="bar"><div><i id="bi"></i></div><b id="bt">00:30</b></div>
+<div class="qk"><span id="qc"></span><p id="qs"></p></div>
+<div class="ops" id="ops"></div>
+<p class="fb" id="fb" role="status"></p>
+</section>
+
+<section data-s="hasil">
+<div class="kecil" id="hsesi"></div>
+<div class="big" id="hnilai"></div>
+<h2 id="hpoin"></h2>
+<div class="awas" id="hkal"></div>
+<div class="kecil">PERINGKAT SEKARANG</div>
+<div class="lst" id="hlist"></div>
+<button class="btn k" type="button" id="hlanjut">Lanjut</button>
+<button class="btn t" type="button" id="hstop">Selesai untuk hari ini</button>
+</section>
+
+<section data-s="tanya">
+<h2 id="tq"></h2>
+<p id="tp"></p>
+<button class="btn k" type="button" id="tlanjut">Kembali, aku lanjut</button>
+<button class="btn" type="button" id="tya">Ya, selesai</button>
+</section>
+
+<section data-s="tutup">
+<h1><span class="w">Cukup</span> <span class="w">dulu.</span></h1>
+<p>Otakmu sudah bekerja keras hari ini. Istirahat, minum air, dan datang lagi besok. Soalnya beda, lawannya makin tajam.</p>
+<button class="btn t" type="button" data-go="beranda" id="tbalik">Ke beranda</button>
+</section>
+
+<section data-s="peringkat">
+<h2>Peringkat</h2>
+<div class="skorbox"><div>PERINGKATMU<b id="prk">-</b></div><div style="text-align:right">PESERTA<b id="ptot">-</b></div></div>
+<div class="lst" id="plist"></div>
 </section>
 </main>
+<nav class="tabs" id="tabs" aria-label="Menu"><button type="button" data-tab="beranda" class="on">Beranda</button><button type="button" data-tab="peringkat">Peringkat</button><button type="button" data-tab="keluar">Keluar</button></nav>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script>
@@ -146,7 +209,7 @@ const API='https://script.google.com/macros/s/AKfycbypwH1N0SrBCij3wqwWR0jPdyQJ-Z
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const gerak=!matchMedia('(prefers-reduced-motion: reduce)').matches&&typeof gsap!=='undefined';
 const simpan={ambil(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},taruh(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},hapus(k){try{localStorage.removeItem(k)}catch(e){}}};
-let izin=null,sesi=null,data={};
+let izin=null,sesi=null,data={},profil=null,stt=null,hitung=null,tmr=null;
 
 async function kirim(d){
   try{const r=await fetch(API,{method:'POST',body:JSON.stringify(d)});return await r.json();}
@@ -163,10 +226,7 @@ function tampil(nama,pesan){
 function galat(f,m){$('[data-e]',f).textContent=m;}
 function sibuk(f,b){const t=$('button[type=submit]',f);t.disabled=b;t.dataset.l=t.dataset.l||t.textContent;t.textContent=b?'Memproses...':t.dataset.l;}
 
-function beranda(p){
-  $('#halo').textContent='Halo, '+p.nickname+'.';
-  tampil('beranda');
-}
+function beranda(p){profil=p;$("#halo").textContent="Halo, "+p.nickname+".";tabs(true,"beranda");tampil("beranda");muatStatus();}
 function blokir(r){
   const s=r.sampai==='permanen'?'Blokir permanen.':'Blokir sampai '+new Date(r.sampai).toLocaleString('id-ID',{dateStyle:'long',timeStyle:'short'})+'.';
   $('#blokisi').textContent='Alasan: '+r.alasan+' '+s;
@@ -181,7 +241,7 @@ function izinHabis(){simpan.hapus('izin');izin=null;tampil('kunci','Izin masukmu
 /* navigasi */
 $$('[data-go]').forEach(b=>b.addEventListener('click',()=>tampil(b.dataset.go)));
 $('#lihat').addEventListener('change',e=>{$$('[data-f=d1] input[name=p],[data-f=d1] input[name=p2]').forEach(i=>i.type=e.target.checked?'text':'password');});
-$('#keluar').addEventListener('click',()=>{simpan.hapus('sesi');sesi=null;tampil('masuk');});
+
 
 /* masuk */
 $('[data-f=masuk]').addEventListener('submit',async e=>{
@@ -254,6 +314,96 @@ $('[data-f=d3]').addEventListener('submit',async e=>{
 if(gerak&&matchMedia('(pointer:fine)').matches){
   addEventListener('pointermove',e=>{const nx=e.clientX/innerWidth-.5,ny=e.clientY/innerHeight-.5;
     $$('#bg svg').forEach(s=>gsap.to(s,{x:nx*+s.dataset.p*4,y:ny*+s.dataset.p*4,rotation:nx*+s.dataset.p,duration:1.2,ease:'power2.out'}));});
+}
+
+
+/* ===== kuis ===== */
+const NS={1:'Pemula',2:'Menanjak',3:'Puncak'},ABJ=['A','B','C','D'],WARNA=['#E5482C','#2B4BD6','#F2B632','#3E9B62'];
+const mmss=d=>String(Math.floor(d/60)).padStart(2,'0')+':'+String(d%60).padStart(2,'0');
+function tabs(on,aktif){document.body.classList.toggle('tabon',on);$$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===aktif));}
+function keluarAkun(){simpan.hapus('sesi');sesi=null;clearInterval(hitung);clearInterval(tmr);tabs(false);tampil('masuk');}
+function cekSesi(r){if(r&&r.kode==='SESI'){keluarAkun();return true;}if(r&&r.kode==='BLOKIR'){tabs(false);blokir(r);return true;}return false;}
+$$('#tabs button').forEach(b=>b.addEventListener('click',()=>{const t=b.dataset.tab;if(t==='keluar')return keluarAkun();if(t==='beranda'){tabs(true,'beranda');tampil('beranda');muatStatus();}else{tabs(true,'peringkat');tampil('peringkat');muatPeringkat($('#plist'),true);}}));
+
+async function muatStatus(){
+  const r=await kirim({aksi:'status',sesi});
+  if(cekSesi(r))return;
+  if(!r.ok){galat($('section[data-s=beranda]'),r.pesan||'Gagal memuat.');return;}
+  stt=r;$('#skor').textContent=r.skor;$('#selesai').textContent=r.sesi_selesai+'/3';renderStatus();
+}
+function renderStatus(){
+  clearInterval(hitung);const b=$('#mulaiBtn'),i=$('#info'),r=stt;
+  const set=(t,aktif,teks)=>{i.textContent=t;b.disabled=!aktif;b.textContent=teks;};
+  if(r.sedang){return set('Ada sesi yang belum selesai. Waktunya jalan terus.',true,'Lanjutkan sesi '+r.berikutnya);}
+  if(!r.dibuka)return set('Kuis dibuka setiap hari pukul '+r.jam_buka+' sampai '+r.jam_tutup+' WIB.',false,'Belum dibuka');
+  if(!r.berikutnya)return set('Tiga sesi hari ini sudah selesai. Besok soalnya beda.',false,'Sampai besok');
+  const info='Sesi '+r.berikutnya+' ('+NS[r.berikutnya]+'): '+(r.berikutnya===3?3:5)+' soal, '+r.poin_per+' poin per soal, '+r.timer+' detik per soal. Tanpa pengecualian.';
+  if(r.tunggu>0){let t=r.tunggu;const u=()=>{set(info,false,'Terbuka dalam '+mmss(t));if(t--<=0){clearInterval(hitung);r.tunggu=0;renderStatus();}};u();hitung=setInterval(u,1000);return;}
+  set(info,true,'Mulai sesi '+r.berikutnya);
+}
+$('#mulaiBtn').addEventListener('click',async()=>{
+  const b=$('#mulaiBtn'),sec=$('section[data-s=beranda]');galat(sec,'');b.disabled=true;b.textContent='Menyiapkan soal...';
+  const r=await kirim({aksi:'mulai',sesi});
+  if(cekSesi(r))return;
+  if(!r.ok){galat(sec,r.pesan||'Gagal memulai.');return muatStatus();}
+  tabs(false);tampil('kuis');soal(r);
+});
+function soal(r){
+  clearInterval(tmr);$('#fb').textContent='';
+  $('#hl').textContent='SESI '+r.ke+'/3 · SOAL '+(r.i+1)+'/'+r.n;$('#hr').textContent='+'+r.poin_per+' POIN';
+  $('#qc').textContent=r.soal.rumpun+' · '+r.soal.level;$('#qs').textContent=r.soal.soal;
+  const w=$('#ops');w.innerHTML='';
+  r.soal.opsi.forEach((t,k)=>{const o=document.createElement('button');o.type='button';o.className='op';o.innerHTML='<em style="background:'+WARNA[k]+';color:'+(k===1?'#EFE6D4':'#1C1B19')+'">'+ABJ[k]+'</em>';o.append(document.createTextNode(t));o.addEventListener('click',()=>jawab(k));w.appendChild(o);});
+  if(gerak)gsap.from('#ops .op',{y:18,opacity:0,duration:.35,stagger:.06,ease:'power2.out'});
+  const total=r.sisa,mulai=performance.now();
+  const tik=()=>{const sisa=Math.max(0,total-(performance.now()-mulai)/1000);$('#bi').style.width=(sisa/30*100)+'%';$('#bt').textContent=mmss(Math.ceil(sisa));if(sisa<=0){clearInterval(tmr);jawab(-1);}};
+  tik();tmr=setInterval(tik,100);
+}
+let kunciOp=false;
+async function jawab(k){
+  if(kunciOp)return;kunciOp=true;clearInterval(tmr);
+  $$('#ops .op').forEach(o=>o.disabled=true);
+  const r=await kirim({aksi:'jawab',sesi,pilihan:k});kunciOp=false;
+  if(cekSesi(r))return;
+  if(!r.ok){if(r.kode==='TAK_AKTIF'){tabs(true,'beranda');tampil('beranda');return muatStatus();}$('#fb').textContent=r.pesan||'Gagal mengirim jawaban.';return;}
+  const ops=$$('#ops .op');ops.forEach((o,i)=>{if(i===r.kunci)o.classList.add('ok');else o.classList.add('no');});
+  $('#fb').textContent=(r.waktu_habis?'Waktu habis. ':r.benar?'Benar. ':'Salah. ')+(r.penjelasan||'');
+  setTimeout(()=>{if(r.selesai)hasil(r);else soal({ke:stt?stt.berikutnya:1,i:r.i,n:r.n,sisa:r.sisa,poin_per:stt?stt.poin_per:0,soal:r.soal});},1900);
+}
+function kalimat(b,n,ke){if(b===n)return'Sempurna. Sekarang buktikan ini bukan kebetulan.';if(b===0)return'Nol. Besok datang lagi, tapi buka buku dulu.';if(ke===3&&b<=1)return'Sesi 3 bukan buat yang cuma merasa pintar.';if(b/n<=.4)return'Hampir bukan prestasi.';return'Hampir sempurna. Hampir itu bukan juara.';}
+function hasil(r){
+  const x=r.ringkas;tabs(false);tampil('hasil');
+  $('#hsesi').textContent='SESI '+x.ke+' SELESAI';$('#hnilai').textContent=x.benar+'/'+x.total;$('#hpoin').textContent='+'+x.poin+' poin';$('#hkal').textContent=kalimat(x.benar,x.total,x.ke);
+  stt=Object.assign(stt||{},{skor:r.skor,sesi_selesai:x.ke,berikutnya:x.berikutnya});
+  const l=$('#hlanjut');l.style.display=x.berikutnya?'':'none';$('#hstop').style.display=x.berikutnya?'':'none';
+  l.textContent='Lanjut ke sesi '+x.berikutnya;
+  muatPeringkat($('#hlist'),false);
+}
+$('#hlanjut').addEventListener('click',()=>{tabs(true,'beranda');tampil('beranda');muatStatus();});
+let cf=0;
+function tanya(n){cf=n;$('#tq').textContent=n===1?'Yakin berhenti di sini?':'Benar-benar yakin?';$('#tp').textContent=n===1?'Kamu masih bisa lanjut sesi berikutnya hari ini setelah jeda.':'Setelah ini sesi hari ini tidak bisa dilanjutkan dari halaman ini. Besok soalnya baru.';tampil('tanya');}
+$('#hstop').addEventListener('click',()=>tanya(1));
+$('#tlanjut').addEventListener('click',()=>{tabs(true,'beranda');tampil('beranda');muatStatus();});
+$('#tya').addEventListener('click',()=>{if(cf===1)return tanya(2);tabs(true,'beranda');tampil('tutup');});
+$('#tbalik').addEventListener('click',()=>{tabs(true,'beranda');tampil('beranda');muatStatus();});
+
+/* ===== peringkat ===== */
+async function muatPeringkat(el,penuh){
+  el.innerHTML='<div>Memuat...</div>';
+  const r=await kirim({aksi:'peringkat',sesi});
+  if(cekSesi(r))return;
+  if(!r.ok){el.innerHTML='<div>'+(r.pesan||'Gagal memuat.')+'</div>';return;}
+  el.innerHTML='';
+  const d=penuh?r.daftar:r.daftar.slice(0,10);
+  d.forEach(x=>{const row=document.createElement('div');if(x.saya)row.className='me';
+    const av=document.createElement('span');av.className='av';
+    if(/^https?:\/\//.test(x.foto)){const im=new Image();im.alt='';im.src=x.foto;av.appendChild(im);}else av.textContent=(x.nickname||'?').trim().charAt(0).toUpperCase();
+    const a=document.createElement('span');a.className='r';a.textContent='#'+x.r;
+    const n=document.createElement('span');n.className='n';n.textContent=x.nickname;
+    const s=document.createElement('span');s.className='s';s.textContent=x.skor;
+    row.append(a,av,n,s);el.appendChild(row);});
+  if(!penuh&&r.saya&&r.saya.r>10){const row=document.createElement('div');row.className='me';row.innerHTML='<span class="r"></span><span class="n"></span><span class="s"></span>';row.children[0].textContent='#'+r.saya.r;row.children[1].textContent='Kamu';row.children[2].textContent=r.saya.skor;el.appendChild(row);}
+  if(penuh){$('#prk').textContent=r.saya?'#'+r.saya.r:'-';$('#ptot').textContent=r.total;}
 }
 
 /* mulai */
